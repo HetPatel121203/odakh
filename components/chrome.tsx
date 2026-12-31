@@ -35,7 +35,7 @@ const phone = `+${WHATSAPP.slice(0, 2)} ${WHATSAPP.slice(2, 7)} ${WHATSAPP.slice
 export const Footer = () => (
   <footer className="foot"><div className="wrap">
     <div className="foot-main"><img src={`${BASE}/logo-white.svg`} alt="" width="115" height="34" />
-      <p><b>Odakh Creatives</b><br />Social media, handled for Ahmedabad businesses.<br />Run by Het Patel.</p>
+      <p><b>Odakh Creatives</b><br />Social media, handled for Ahmedabad businesses.</p>
       <p>Shops, clinics, cafés, fashion, footwear, manufacturing and local services.</p></div>
     <nav aria-label="Footer"><Link href="/work">Work</Link><Link href="/plans">Plans</Link><Link href="/free-page-check">Free page check</Link><a href={wa(HELLO)} target="_blank" rel="noopener">WhatsApp {phone}</a></nav>
   </div></footer>

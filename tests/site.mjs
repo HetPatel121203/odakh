@@ -18,6 +18,7 @@ await Promise.all(Object.entries(sizes).map(async ([size, [width, height]]) => {
   for (const path of pages) {
     const at = `${size} ${path}`;
     await p.goto(B + path, { waitUntil: 'networkidle' });
+    ok(at + ' footer has no personal name', !/run by|het patel/i.test(await p.locator('.foot').textContent()));
     const H = await p.evaluate(() => document.documentElement.scrollHeight);
     for (let y = 0; y < H; y += height * 0.8) { await p.evaluate((v) => scrollTo(0, v), y); await p.waitForTimeout(60); }
     for (const f of await p.locator('.strip figure').all()) await f.scrollIntoViewIfNeeded();
