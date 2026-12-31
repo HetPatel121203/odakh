@@ -1,9 +1,9 @@
 import { BASE } from './settings';
-export type Item = { key: string; src: string; small: string; video?: string; cap: string; label?: string; ratio: string };
+export type Item = { key: string; src: string; small: string; video?: string; cap: string; label?: string; ratio: string; concept?: boolean };
 
 const film = 'From our film for Ancient Roots';
 const reel = (n: number, name: string): Item => ({ key: 'reel' + n, src: `${BASE}/m/reel${n}.jpg`, small: `${BASE}/m/reel${n}.jpg`, video: `${BASE}/m/reel${n}.mp4`, cap: `${name}, reel`, label: name, ratio: '9 / 16' });
-const post = (key: string, name: string): Item => ({ key, src: `${BASE}/m/${key}.webp`, small: `${BASE}/m/${key}-s.webp`, cap: `${name}, concept design`, label: name, ratio: '4 / 5' });
+const post = (key: string, name: string): Item => ({ key, src: `${BASE}/m/${key}.webp`, small: `${BASE}/m/${key}-s.webp`, cap: `${name}, concept design`, label: name, ratio: '4 / 5', concept: true });
 const photo = (key: string, cap: string, ratio: string): Item => ({ key, src: `${BASE}/m/${key}.webp`, small: `${BASE}/m/${key}-s.webp`, cap, ratio });
 
 export const reels = [reel(1, 'Saree launch'), reel(4, 'Ancient Roots, factory'), reel(3, 'Ancient Roots, cookies'), reel(2, 'Men’s shirts'), reel(5, 'Ancient Roots, grains')];
@@ -14,9 +14,9 @@ const all = [...reels, ...posts, ...photos];
 export const pick = (...keys: string[]) => keys.map((k) => all.find((i) => i.key === k)!);
 
 export const trades = [
-  { id: 'food', name: 'Food', says: 'a food business', feed: pick('cake', 'reel3', 'notes', 'food1', 'day', 'burger') },
-  { id: 'fashion', name: 'Fashion', says: 'a fashion business', feed: pick('reel1', 'dupatta', 'man', 'red', 'reel2', 'pink') },
-  { id: 'foot', name: 'Footwear', says: 'a footwear business', feed: pick('boot', 'foot1', 'slides', 'foot4', 'sandal', 'foot3') },
-  { id: 'fact', name: 'Manufacturing', says: 'a manufacturing business', feed: pick('reel4', 'grain', 'fact2', 'reel5', 'fact1', 'fact3') },
-  { id: 'other', name: 'Something else', says: 'a business', feed: pick('reel2', 'cake', 'cheers', 'boot', 'reel4', 'dupatta') },
+  { id: 'food', name: 'Food', says: 'a food business', show: 'your dishes, your space, your offers and your busy hours', aim: 'table bookings and orders', feed: pick('cake', 'reel3', 'notes', 'food1', 'day', 'burger') },
+  { id: 'fashion', name: 'Fashion', says: 'a fashion business', show: 'new arrivals, try-ons and how to style them', aim: 'store visits and messages', feed: pick('reel1', 'dupatta', 'man', 'red', 'reel2', 'pink') },
+  { id: 'foot', name: 'Footwear', says: 'a footwear business', show: 'new stock, price ranges and the details up close', aim: 'store visits and messages', feed: pick('boot', 'foot1', 'slides', 'foot4', 'sandal', 'foot3') },
+  { id: 'fact', name: 'Manufacturing', says: 'a manufacturing business', show: 'your process, your quality checks and your dispatch', aim: 'dealer and bulk enquiries', feed: pick('reel4', 'grain', 'fact2', 'reel5', 'fact1', 'fact3') },
+  { id: 'other', name: 'Something else', says: '', show: 'your place, your team and how you work, for shops, clinics, salons and local services too', aim: 'calls, visits and bookings', feed: pick('reel2', 'cake', 'cheers', 'boot', 'reel4', 'dupatta') },
 ];

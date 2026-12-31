@@ -1,12 +1,15 @@
 import { CRM_READY } from './settings';
 
-const enquiries = CRM_READY ? ['CRM system with your own login', 'Follow-up reminders'] : ['A simple list of your enquiries'];
+const crm = CRM_READY ? ['CRM system with your own login', 'Follow-up reminders'] : [];
+
+/** The same in all three plans, so it is said once and the cards show only what differs. */
+export const everyPlan = ['Reel scripts and editing', 'Captions and regular posting', 'Stories and highlights', 'Your Instagram profile set up', '2 rounds of changes', 'All raw photos and videos', 'A simple list of your enquiries', 'A one-page report every month'];
 
 export const plans = [
-  { name: 'Basic', price: '9,999', who: 'For a business starting on Instagram.', reels: 3, posts: 9, short: '3 reels, 9 posts, 10 photos',
-    extra: ['10 edited photos', '1 half-day shoot', 'Reel scripts and editing', 'Regular posting', 'A simple list of your enquiries'] },
-  { name: 'Growth', price: '15,999', who: 'For a business that wants more enquiries.', reels: 4, posts: 10, short: `4 reels, 10 posts, ${CRM_READY ? 'ads and CRM' : '1 ad campaign'}`,
-    extra: ['15 edited photos', '1 half-day shoot', 'Reel scripts and editing', 'Regular posting', '1 Meta ad campaign', ...enquiries, 'Instant first reply to new customers'] },
-  { name: 'Pro', price: '29,999', who: 'For a brand growing in many cities.', reels: 8, posts: 12, short: `8 reels, 12 posts, ${CRM_READY ? 'ads and CRM' : 'up to 3 ad campaigns'}`,
-    extra: ['30 edited photos', '2 half-day shoots', 'Reel scripts and editing', 'Regular posting', 'Up to 3 Meta ad campaigns', ...enquiries, 'Instant first reply to new customers', 'LinkedIn and YouTube too'] },
+  { name: 'Basic', price: '9,999', who: 'For a business that needs a regular, professional page.', reels: 3, posts: 9, photos: 10, shoots: 1, ads: 'No', reply: 'No', short: '3 reels, 9 posts, 10 photos',
+    extra: ['10 edited photos', '1 half-day shoot at your place'] },
+  { name: 'Growth', price: '15,999', tag: 'Recommended', who: 'For a business that wants new enquiries, not only posts.', reels: 4, posts: 10, photos: 20, shoots: 1, ads: '1', reply: 'Yes', short: `4 reels, 10 posts, ${CRM_READY ? 'ads and CRM' : '1 ad campaign'}`,
+    extra: ['20 edited photos', '1 half-day shoot at your place', '1 Meta ad campaign', ...crm, 'Instant first reply to new customers'] },
+  { name: 'Pro', price: '29,999', who: 'For a business with more than one offer to promote.', reels: 8, posts: 12, photos: 30, shoots: 2, ads: 'Up to 3', reply: 'Yes', short: `8 reels, 12 posts, ${CRM_READY ? 'ads and CRM' : 'up to 3 ad campaigns'}`,
+    extra: ['30 edited photos', '2 half-day shoots at your place', 'Up to 3 Meta ad campaigns', ...crm, 'Instant first reply to new customers', 'LinkedIn and YouTube too'] },
 ];

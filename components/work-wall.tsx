@@ -1,4 +1,5 @@
 'use client';
+import Link from 'next/link';
 import { useState } from 'react';
 import { photos, posts, reels } from '@/lib/work';
 import { Gallery } from './media';
@@ -14,7 +15,7 @@ export function WorkWall() {
     <>
       <div className="switch" role="group" aria-label="Type of work">{kinds.map((x, i) => <button key={x.name} type="button" aria-pressed={i === n} onClick={() => setN(i)}>{x.name}</button>)}</div>
       <p className="note">{k.note}</p>
-      <Gallery key={k.name} items={k.items} className={n === 0 ? 'wall reels' : 'wall'} labels natural />
+      <Gallery key={k.name} items={k.items} className={n === 0 ? 'wall reels' : 'wall'} labels natural last={n === 0 && <Link href="/free-page-check" className="yours"><b>Your reel here</b><span>Get a free page check</span></Link>} />
     </>
   );
 }

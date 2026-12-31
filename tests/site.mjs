@@ -10,7 +10,7 @@ const lum = `(c)=>{const [r,g,b]=c.match(/[\\d.]+/g).map(Number).map(v=>{v/=255;
 
 await Promise.all(Object.entries(sizes).map(async ([size, [width, height]]) => {
   const touch = width < 900;
-  const ctx = await browser.newContext({ viewport: { width, height }, hasTouch: touch, isMobile: touch });
+  const ctx = await browser.newContext({ viewport: { width, height }, screen: { width, height }, hasTouch: touch, isMobile: touch });
   const p = await ctx.newPage();
   p.on('console', (m) => m.type() === 'error' && bad.push(`${size} console: ${m.text()}`));
   p.on('pageerror', (e) => bad.push(`${size} crash: ${e.message}`));
@@ -24,7 +24,7 @@ await Promise.all(Object.entries(sizes).map(async ([size, [width, height]]) => {
     await p.waitForTimeout(200); await p.waitForLoadState('networkidle');
     const r = await p.evaluate(`(()=>{
       const L=${lum}, vis=e=>{const b=e.getBoundingClientRect();return b.width&&b.height&&getComputedStyle(e).visibility!=='hidden'};
-      const out={wide:document.documentElement.scrollWidth-innerWidth,h1:document.querySelectorAll('h1').length,title:document.title,desc:!!document.querySelector('meta[name=description]')?.content};
+      const out={wide:Math.max(document.documentElement.scrollWidth,innerWidth)-screen.width,h1:document.querySelectorAll('h1').length,title:document.title,desc:!!document.querySelector('meta[name=description]')?.content};
       out.broken=[...document.images].filter(i=>vis(i)&&!(i.complete&&i.naturalWidth)).map(i=>i.src);
       out.small=[...document.querySelectorAll('a,button,input,summary')].filter(e=>vis(e)&&!e.classList.contains('skip')).filter(e=>{const b=e.getBoundingClientRect();return b.height<43.5||b.width<43.5}).map(e=>e.textContent.slice(0,30)||e.outerHTML.slice(0,60));
       out.noname=[...document.querySelectorAll('a,button')].filter(e=>vis(e)&&!(e.getAttribute('aria-label')||e.textContent.trim()||e.querySelector('img[alt]:not([alt=""])'))).length;
@@ -49,18 +49,33 @@ await Promise.all(Object.entries(sizes).map(async ([size, [width, height]]) => {
   await p.keyboard.press('Escape'); ok(size + ' Esc closes', !(await p.locator('.viewer[open]').count()));
   const nm = 'Patel & Sons “100%” ફરસાણ';
   await p.locator('.sample input').fill(nm); ok(size + ' name shows on sample', (await p.locator('.page .who b').innerText()) === nm); ok(size + ' name shows on ad', (await p.locator('.ad .who b').textContent()) === nm);
-  for (const t of ['Fashion', 'Footwear', 'Manufacturing', 'Something else', 'Food']) { await p.locator('.sample .chip', { hasText: t }).click(); ok(`${size} feed ${t}`, (await p.locator('.feed .thumb').count()) === 6); }
+  for (const t of ['Fashion', 'Footwear', 'Manufacturing', 'Something else', 'Food']) { await p.locator('.sample .chip', { hasText: t }).click(); ok(`${size} feed ${t}`, (await p.locator('.feed .thumb').count()) === 6 && (await p.locator('.would').innerText()).startsWith('We would show')); }
   await p.locator('.sample .chip', { hasText: 'Footwear' }).click();
   await p.locator('.feed .thumb').nth(4).click(); ok(size + ' feed opens', await p.locator('.viewer[open]').isVisible()); await p.getByRole('button', { name: 'Close' }).click();
   await p.locator('.plan-rows a').nth(2).click(); await p.waitForURL('**/plans/'); if (width < 900) ok(size + ' Pro picked', (await p.locator('.plan:visible .price strong').innerText()) === '₹29,999'); else ok(size + ' three plans side by side', (await p.locator('.plan:visible').count()) === 3);
   if (width < 900) for (const [t, c] of [['Basic', '₹9,999'], ['Growth', '₹15,999'], ['Pro', '₹29,999']]) { await p.locator('.switch button', { hasText: t }).click(); ok(`${size} plan ${t}`, (await p.locator('.plan:visible .price strong').innerText()) === c); }
-  await p.locator('summary').nth(1).click(); ok(size + ' question opens', await p.getByText('You approve the scripts').isVisible());
-  await p.getByRole('link', { name: 'Ask about Pro' }).click(); await p.waitForURL('**/free-page-check/');
-  const want = `Hi Odakh, I run ${nm}, a footwear business in Ahmedabad. Please check my page and tell me about the Pro plan.`;
+  await p.locator('summary').nth(2).click(); ok(size + ' question opens', await p.getByText('You approve the scripts before').isVisible());
+  for (const [t, c] of [['Basic', '9,999'], ['Growth', '15,999'], ['Pro', '29,999']]) {
+    if (width < 900) await p.locator('.switch button', { hasText: t }).click();
+    const u = new URL(await p.getByRole('link', { name: `Ask about ${t} on WhatsApp` }).getAttribute('href'));
+    ok(`${size} ${t} WhatsApp text`, u.host === 'wa.me' && /^\/91\d{10}$/.test(u.pathname) && u.searchParams.get('text') === `Hi Odakh, I am asking about the ${t} plan (₹${c} a month) for ${nm} in Ahmedabad. Please share the details.`, u.href);
+  }
+  const text = await p.locator('main').textContent(); for (const t of ['20 edited photos', '2 rounds of changes', 'one month before', 'Within 7 days', 'no travel charge']) ok(`${size} plans say: ${t}`, text.includes(t)); ok(size + ' no old photo count', !text.includes('15 edited'));
+  ok(size + ' compare table', (await p.locator('.compare:visible').count()) === (width < 900 ? 1 : 0));
+  const hello = new URL(await p.locator(width < 900 ? '.tabs' : '.top-links').getByRole('link', { name: /WhatsApp/ }).getAttribute('href')); ok(size + ' WhatsApp button opens WhatsApp', hello.host === 'wa.me' && hello.searchParams.get('text').includes('social media plans'), hello.href);
+  await p.locator('.unsure a').click(); await p.waitForURL('**/free-page-check/');
+  await p.evaluate(() => document.addEventListener('click', (e) => { const a = e.target.closest('.wa'); if (a) { window.went = !e.defaultPrevented; e.preventDefault(); } }));
+  await p.locator('.ask .wa').click(); ok(size + ' asks for the handle', (await p.locator('.help').innerText()).startsWith('Add your handle') && (await p.evaluate(() => window.went === false && document.activeElement?.placeholder === '@yourbusiness')));
+  await p.locator('.ask input').first().fill('my shop!'); ok(size + ' strange handle', (await p.locator('.msg').innerText()).includes('@my.'));
+  await p.locator('.ask input').first().fill('नमस्ते'); ok(size + ' wrong handle is explained', (await p.locator('.help').innerText()).startsWith('Please check'));
+  for (const typed of ['patel.farsan', '@patel.farsan', ' https://www.instagram.com/patel.farsan/?hl=en ']) { await p.locator('.ask input').first().fill(typed); ok(`${size} handle ${typed}`, (await p.locator('.msg').innerText()).includes('My Instagram is @patel.farsan.')); }
+  ok(size + ' help goes away', (await p.locator('.help').innerText()) === '');
+  await p.locator('.ask .wa').click(); ok(size + ' sends when ready', await p.evaluate(() => window.went === true));
+  const want = `Hi Odakh, I want the free page check. My Instagram is @patel.farsan. I run ${nm}, a footwear business in Ahmedabad.`;
   ok(size + ' message kept', (await p.locator('.msg').innerText()) === want, await p.locator('.msg').innerText());
-  const href = new URL(await p.locator('.wa').getAttribute('href')); ok(size + ' WhatsApp text exact', href.host === 'wa.me' && href.searchParams.get('text') === want, href.href);
+  const href = new URL(await p.locator('.ask .wa').getAttribute('href')); ok(size + ' WhatsApp text exact', href.host === 'wa.me' && href.searchParams.get('text') === want, href.href);
   await p.locator(width < 900 ? '.tabs' : '.top-links').getByRole('link', { name: 'Work' }).click(); await p.waitForURL('**/work/');
-  for (const [t, c] of [['Posts', 16], ['Shoots', 15], ['Reels', 5]]) { await p.locator('.switch button', { hasText: t }).click(); ok(`${size} work ${t}`, (await p.locator('.wall .thumb').count()) === c); }
+  for (const [t, c] of [['Posts', 16], ['Shoots', 15], ['Reels', 5]]) { await p.locator('.switch button', { hasText: t }).click(); ok(`${size} work ${t}`, (await p.locator('.wall .thumb').count()) === c && (await p.locator('.wall .concept').count()) === (t === 'Posts' ? 16 : 0)); }
   await p.goBack(); ok(size + ' back button', p.url().includes('free-page-check'));
   await p.locator('.logo').click(); await p.waitForURL(B + '/'); ok(size + ' logo goes Home', true);
   await ctx.close();

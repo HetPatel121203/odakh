@@ -1,5 +1,5 @@
 'use client';
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useRef, useState, type ReactNode } from 'react';
 import type { Item } from '@/lib/work';
 
 /** A silent looping clip. It loads and plays only while on screen, and stays still for people who turn motion off. */
@@ -23,7 +23,7 @@ function Thumb({ item }: { item: Item }) {
 }
 
 /** Pictures and reels that open full screen when tapped. */
-export function Gallery({ items, className, labels, natural }: { items: Item[]; className: string; labels?: boolean; natural?: boolean }) {
+export function Gallery({ items, className, labels, source, natural, last }: { items: Item[]; className: string; labels?: boolean; source?: boolean; natural?: boolean; last?: ReactNode }) {
   const [at, setAt] = useState<number | null>(null), box = useRef<HTMLDialogElement>(null);
   const open = at !== null, item = open ? items[at] : null;
   const step = (d: number) => setAt((i) => (i === null ? i : (i + d + items.length) % items.length));
@@ -34,9 +34,11 @@ export function Gallery({ items, className, labels, natural }: { items: Item[]; 
         {items.map((it, i) => (
           <figure key={it.key} className={it.video ? 'is-reel' : 'is-still'}>
             <button type="button" className="thumb" aria-label={'Open: ' + it.cap} style={natural ? { aspectRatio: it.ratio } : undefined} onClick={() => setAt(i)}><Thumb item={it} /></button>
-            {labels && it.label && <figcaption>{it.label}</figcaption>}
+            {labels && it.label && <figcaption>{it.label}{it.concept && <span className="concept">Concept</span>}</figcaption>}
+            {source && <figcaption>{it.concept ? 'Concept design' : 'Our shoot'}</figcaption>}
           </figure>
         ))}
+        {last}
       </div>
       <dialog ref={box} className="viewer" aria-label={item?.cap} onClose={() => setAt(null)} onKeyDown={(e) => { if (e.key === 'ArrowRight') step(1); if (e.key === 'ArrowLeft') step(-1); }}>
         {item && <>

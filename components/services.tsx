@@ -1,4 +1,5 @@
 import type { ReactNode } from 'react';
+import Link from 'next/link';
 import { BASE, CRM_READY } from '@/lib/settings';
 import { Clip } from './media';
 import { AdCard } from './sample';
@@ -12,7 +13,8 @@ const wave = [8, 16, 24, 12, 20, 28, 14, 8, 18, 26, 30, 16, 10, 22, 28, 18, 12, 
 export function Services() {
   return (
     <section className="wrap block">
-      <h2>What we do for you</h2>
+      <h2>Running your business is already a full-time job.</h2>
+      <p className="lead">So your page goes quiet. We take that work off your hands.</p>
       <div className="services three">
         <Service name="Reel scripting" text="We write the idea, the script and the shots before we come.">
           <div className="card script"><Head name="Script: new saree reel" />
@@ -38,17 +40,17 @@ export function Services() {
         <Service name="Regular posting" text="Your page stays active while you run your business.">
           <div className="card week" aria-hidden="true">{[['cake', 'Monday'], ['day', 'Wednesday'], ['cookies', 'Friday']].map(([k, day]) => <div key={k}><img src={`${BASE}/m/${k}-s.webp`} alt="" loading="lazy" /><b>{day}</b><span>Posted</span></div>)}</div>
         </Service>
-        <Service name="Meta ads" text="Reach new people in your area, or in any city you choose, on Instagram and Facebook."><AdCard /></Service>
+        <Service name="Meta ads" text="Reach new people in your area, on Instagram and Facebook. You set the budget and pay Meta directly."><AdCard /></Service>
       </div>
 
       <div className={'services ' + (CRM_READY ? 'three' : 'split')}>
         <div className="group">{CRM_READY ? <h2>We follow up</h2> : <h2>We help you reply</h2>}<p>Because every enquiry deserves a reply.</p></div>
-        <Service name="Instant first reply" text="A new customer messages at midnight? Your page says hello right away.">
+        <Service name="Instant first reply" text="A new customer messages at midnight? Your page says hello right away. Then you or your team take over.">
           <div className="card chat" aria-hidden="true">
             <div className="small-line"><span>Karan, 11:40 at night</span><span>Example</span></div>
             <p className="them">Hi, I need 40 cakes for my office.</p>
             <span className="small-line end">Your page, one moment later</span>
-            <p className="us">Hi Karan, thank you for your message! We will get back to you soon.</p>
+            <p className="us">Hi, thank you for your message! We are open from 10 to 8. Please send your order and the date you need it.</p>
           </div>
         </Service>
         {CRM_READY && <>
@@ -60,6 +62,7 @@ export function Services() {
           </Service>
         </>}
       </div>
+      <p className="which">Ads and the instant first reply are not in every plan. <Link className="text-link" href="/plans">See what each plan includes</Link></p>
     </section>
   );
 }
