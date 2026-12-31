@@ -20,7 +20,7 @@ export function Services() {
           <div className="card script"><Head name="Script: new saree reel" />
             <ul><Shot img="s0" when="First second" what="She turns, the saree opens" /><Shot img="s1" when="Middle" what="Show the border and the fall" /><Shot img="s3" when="End" what="She smiles. Text: “Now in store”" /></ul></div>
         </Service>
-        <Service name="Professional shoot" text="Professional cameras and lights, at your place.">
+        <Service name="Professional shoot" text="Professional cameras, lights and mics, at your place.">
           <div className="camera"><Clip src={`${BASE}/m/shoot.mp4`} poster={`${BASE}/m/shoot.jpg`} label="A professional camera on a stabiliser" /></div>
         </Service>
         <Service name="Editing and design" text="Reels edited and posts designed to match your brand.">

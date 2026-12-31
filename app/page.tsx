@@ -16,7 +16,7 @@ const trust = ['We come to you in Ahmedabad', 'You approve every script', 'Plans
 const steps = [
   ['Free page check', 'We look at your Instagram and tell you, in plain words, what to fix.'],
   ['You approve the scripts', 'We plan the month around what you sell. Nothing is shot before your yes.'],
-  ['We come and shoot', 'Half a day at your place, with our cameras and lights. Two visits on Pro.'],
+  ['We come and shoot', 'Half a day at your place, with our cameras, lights and mics. Two visits on Pro.'],
   ['We do the rest', 'We edit, write captions and post, then send you a one-page report.'],
 ];
 

@@ -61,7 +61,8 @@ await Promise.all(Object.entries(sizes).map(async ([size, [width, height]]) => {
     const u = new URL(await p.getByRole('link', { name: `Ask about ${t} on WhatsApp` }).getAttribute('href'));
     ok(`${size} ${t} WhatsApp text`, u.host === 'wa.me' && /^\/91\d{10}$/.test(u.pathname) && u.searchParams.get('text') === `Hi Odakh, I am asking about the ${t} plan (₹${c} a month) for ${nm} in Ahmedabad. Please share the details.`, u.href);
   }
-  const text = await p.locator('main').textContent(); for (const t of ['20 edited photos', '2 rounds of changes', 'one month before', 'Within 7 days', 'no travel charge']) ok(`${size} plans say: ${t}`, text.includes(t)); ok(size + ' no old photo count', !text.includes('15 edited'));
+  const text = await p.locator('main').textContent(); for (const t of ['20 edited photos of your products', 'lights, mics and all equipment included', 'difference between a post and a photo', '2 rounds of changes', 'one month before', 'Within 7 days', 'no travel charge']) ok(`${size} plans say: ${t}`, text.includes(t)); ok(size + ' no old photo count', !text.includes('15 edited'));
+  if (width < 900) ok(size + ' table says what the photos are', /Edited photosFrom your shoot/.test(await p.locator('.compare').textContent()));
   ok(size + ' compare table', (await p.locator('.compare:visible').count()) === (width < 900 ? 1 : 0));
   const hello = new URL(await p.locator(width < 900 ? '.tabs' : '.top-links').getByRole('link', { name: /WhatsApp/ }).getAttribute('href')); ok(size + ' WhatsApp button opens WhatsApp', hello.host === 'wa.me' && hello.searchParams.get('text').includes('social media plans'), hello.href);
   await p.locator('.unsure a').click(); await p.waitForURL('**/free-page-check/');

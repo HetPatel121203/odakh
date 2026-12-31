@@ -27,7 +27,7 @@ export function PlanCards() {
             <p>{p.who}</p>
             <h3>{p.reels} reels</h3>
             <div className="tiles reel-tiles" aria-hidden="true">{tiles(reels, p.reels).map((s, n) => <img key={n} src={s} alt="" loading="lazy" />)}</div>
-            <h3>{p.posts} creative posts</h3>
+            <h3>{p.posts} designed posts</h3>
             <div className="tiles post-tiles" aria-hidden="true">{tiles(posts, p.posts).map((s, n) => <img key={n} src={s} alt="" loading="lazy" />)}</div>
             <ul>{p.extra.map((x) => <li key={x}><Tick />{x}</li>)}</ul>
             <a className="btn wa" target="_blank" rel="noopener" href={wa(askPlan(p.name, p.price, v.shop))}>Ask about {p.name} on WhatsApp</a>
@@ -38,8 +38,8 @@ export function PlanCards() {
   );
 }
 
-const rows: [string, (p: (typeof plans)[number]) => ReactNode][] = [
-  ['Reels', (p) => p.reels], ['Posts', (p) => p.posts], ['Photos', (p) => p.photos], ['Half-day shoots', (p) => p.shoots], ['Ad campaigns', (p) => p.ads], ['Instant first reply', (p) => p.reply],
+const rows: [string, (p: (typeof plans)[number]) => ReactNode, string?][] = [
+  ['Reels', (p) => p.reels, 'Short videos we post'], ['Posts', (p) => p.posts, 'Designs we make and post'], ['Edited photos', (p) => p.photos, 'From your shoot. You keep the files'], ['Half-day shoots', (p) => p.shoots, 'Camera, lights and mics included'], ['Ad campaigns', (p) => p.ads], ['Instant first reply', (p) => p.reply],
 ];
 export const EveryPlan = () => <section className="every"><h2>In every plan</h2><ul>{everyPlan.map((x) => <li key={x}><Tick />{x}</li>)}</ul></section>;
 
@@ -47,5 +47,5 @@ export const EveryPlan = () => <section className="every"><h2>In every plan</h2>
 export const Compare = () => (
   <section className="compare only-phone"><h2>Compare the plans</h2>
     <table><thead><tr><th scope="col"><span className="skip">What you get each month</span></th>{plans.map((p) => <th key={p.name} scope="col">{p.name}</th>)}</tr></thead>
-      <tbody>{rows.map(([name, get]) => <tr key={name}><th scope="row">{name}</th>{plans.map((p) => <td key={p.name}>{get(p)}</td>)}</tr>)}</tbody></table></section>
+      <tbody>{rows.map(([name, get, what]) => <tr key={name}><th scope="row">{name}{what && <small>{what}</small>}</th>{plans.map((p) => <td key={p.name}>{get(p)}</td>)}</tr>)}</tbody></table></section>
 );
